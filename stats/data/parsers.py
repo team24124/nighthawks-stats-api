@@ -3,12 +3,12 @@ import requests
 from stats.data import get_config
 from stats.data.scores import AllianceScoreData, MatchData, EventData
 
-class DecodeScoreParser:
+class BiobuzzScoreParser:
     def parse(self, event_code: str) -> EventData:
         from stats.data import get_auth
         season = get_config()['season']
         r = requests.get(
-            f"https://ftc-api.firstinspires.org/v2.0/2025/scores/" + event_code + "/qual",
+            f"https://ftc-api.firstinspires.org/v2.0/2026/scores/" + event_code + "/qual",
                                 auth=get_auth()
         )
         print(r.status_code)
@@ -30,27 +30,25 @@ class DecodeScoreParser:
             # Build AllianceScoreData objects
             red_scores = AllianceScoreData(
                 total_score=red_data.get('totalPoints', 0) - blue_data.get('foulPointsCommitted', 0),
-                auto_score=(red_data.get('autoArtifactPoints', 0) +red_data.get('autoLeavePoints', 0) + red_data.get('autoPatternPoints', 0)),
+                auto_score=(red_data.get('autoHivePoints', 0) +red_data.get('autoLeavePoints', 0) + red_data.get('autoParkPoints', 0)),
                 tele_score=(
-                        red_data.get('teleopArtifactPoints', 0) +
-                        red_data.get('teleopDepotPoints', 0) +
-                        red_data.get('teleopPatternPoints', 0)
-
+                        red_data.get('teleopHivePoints', 0) +
+                        red_data.get('teleopFlowerPoints', 0) +
+                        red_data.get('teleopGardenPoints', 0)
                 ),
-                end_score=red_data.get('teleopBasePoints', 0)  # If there’s a separate endgame score, set it; otherwise 0
+                end_score=red_data.get('teleopParkPoints', 0)  # If there’s a separate endgame score, set it; otherwise 0
             )
 
             blue_scores = AllianceScoreData(
                 total_score=blue_data.get('totalPoints', 0) - red_data.get('foulPointsCommitted', 0),
-                auto_score=(blue_data.get('autoArtifactPoints', 0) + blue_data.get('autoLeavePoints', 0) + blue_data.get(
-                    'autoPatternPoints', 0)),
+                auto_score=(blue_data.get('autoHivePoints', 0) + blue_data.get('autoLeavePoints', 0) + blue_data.get(
+                    'autoParkPoints', 0)),
                 tele_score=(
-                        blue_data.get('teleopArtifactPoints', 0) +
-                        blue_data.get('teleopDepotPoints', 0) +
-                        blue_data.get('teleopPatternPoints', 0)
-
+                        blue_data.get('teleopHivePoints', 0) +
+                        blue_data.get('teleopFlowerPoints', 0) +
+                        blue_data.get('teleopGardenPoints', 0)
                 ),
-                end_score=blue_data.get('teleopBasePoints', 0)
+                end_score=blue_data.get('teleopParkPoints', 0)
             )
 
             match_obj = MatchData(
